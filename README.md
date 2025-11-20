@@ -14,44 +14,64 @@ OrbStack K3S 환경을 위한 경량 관찰성 스택 (Loki + Prometheus + Jaege
 
 ## Quick Start
 
-### K8S 배포
+### Just 설치
 ```bash
-# 전체 Stack 배포
-kubectl apply -k k8s/
+# macOS
+brew install just
 
-# Pod 확인
-kubectl get pods -n observability
+# Linux
+curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash
 
-# Service 확인
-kubectl get svc -n observability
+# 기타: https://github.com/casey/just#installation
 ```
 
-### NodePort 접속
+### 배포 및 관리
+```bash
+# 전체 Stack 배포 (Pod 대기 + 접속 정보 출력)
+just deploy
+
+# Stack 삭제
+just delete
+
+# Pod/Service 상태 확인
+just status
+
+# 접속 정보 출력
+just info
+
+# 로그 확인 (예: Grafana 로그)
+just logs grafana
+
+# Port forward (예: Prometheus)
+just port-forward prometheus 9090
+
+# 사용 가능한 명령어 목록
+just --list
+```
+
+### Kustomize 직접 사용
+```bash
+# 배포
+kubectl apply -k k8s/
+
+# 삭제
+kubectl delete -k k8s/
+
+# 상태 확인
+kubectl get pods,svc -n observability
+```
+
+### 접속 정보
 ```bash
 # Grafana (시각화)
-open http://localhost:30300
+http://localhost:30300
 # 초기 로그인: admin / admin
 
 # Jaeger UI (Trace)
-open http://localhost:30686
+http://localhost:30686
 
-# OTEL Collector (외부 접속용)
-curl http://localhost:30318/v1/traces  # OTLP endpoint
-```
-
-### Makefile 사용
-```bash
-# 배포
-make deploy
-
-# 삭제
-make delete
-
-# 로그 확인
-make logs SERVICE=grafana
-
-# Port forward (ClusterIP 접속)
-make port-forward SERVICE=prometheus PORT=9090
+# OTEL Collector (OTLP endpoint)
+http://localhost:30318
 ```
 
 ## A2A-Edge 연동
